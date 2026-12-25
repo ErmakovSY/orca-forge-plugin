@@ -1,0 +1,96 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="app">
+      <div class="scroll">
+        <section class="section">
+          <header class="section-head">
+            <span class="section-title">Account</span>
+            <span class="spacer"></span>
+            <button id="refresh" class="icon-btn" type="button" title="Refresh everything" aria-label="Refresh everything">⟳</button>
+          </header>
+          <div id="account" class="section-body"></div>
+          <form id="login-form" class="form" hidden>
+            <label class="field">
+              <span>Atlassian account email</span>
+              <input id="login-email" type="email" autocomplete="off" required />
+            </label>
+            <label class="field">
+              <span>API token</span>
+              <input id="login-token" type="password" autocomplete="off" required />
+            </label>
+            <button id="token-page" class="link" type="button">Create an API token in the browser ↗</button>
+            <div class="row-buttons">
+              <button id="login-submit" class="btn btn-primary" type="submit">Log in</button>
+              <button id="login-cancel" class="btn" type="button">Cancel</button>
+            </div>
+            <div id="login-error" class="error-text" role="alert" hidden></div>
+          </form>
+        </section>
+
+        <section class="section">
+          <header class="section-head">
+            <span class="section-title">App</span>
+            <span class="spacer"></span>
+            <button id="console" class="icon-btn" type="button" title="Open the app in the Atlassian developer console" aria-label="Open the developer console" hidden>↗</button>
+          </header>
+          <div id="app-info" class="section-body"></div>
+        </section>
+
+        <section id="environments-section" class="section" hidden>
+          <header class="section-head"><span class="section-title">Deploy to</span></header>
+          <div id="environments" class="list" role="radiogroup" aria-label="Environment to deploy to"></div>
+        </section>
+
+        <section id="installations-section" class="section" hidden>
+          <header class="section-head">
+            <span id="installations-title" class="section-title">Installed on</span>
+            <span class="spacer"></span>
+            <button id="install-open" class="btn btn-small" type="button">+ Install</button>
+          </header>
+          <form id="install-form" class="form" hidden>
+            <label class="field">
+              <span>Atlassian app</span>
+              <select id="install-product">
+                <option>Jira</option>
+                <option>Confluence</option>
+                <option>Compass</option>
+                <option>Bitbucket</option>
+                <option>Teamwork Graph</option>
+              </select>
+            </label>
+            <label class="field">
+              <span id="install-site-label">Site</span>
+              <input id="install-site" type="text" placeholder="example.atlassian.net" spellcheck="false" required />
+            </label>
+            <div class="muted">Installing grants the app the permissions listed in its manifest.</div>
+            <div class="row-buttons">
+              <button id="install-submit" class="btn btn-primary" type="submit">Install</button>
+              <button id="install-cancel" class="btn" type="button">Cancel</button>
+            </div>
+          </form>
+          <div id="installations" class="list"></div>
+        </section>
+      </div>
+
+      <footer class="footer">
+        <div id="job" class="job" hidden></div>
+        <div id="notice" class="notice" role="alert" hidden></div>
+        <div id="target" class="target none" aria-live="polite">
+          <div class="target-label">Deploy target</div>
+          <div class="target-line">
+            <span id="target-name" class="target-name"></span>
+            <span id="target-type" class="badge" hidden></span>
+          </div>
+          <div id="target-sub" class="target-sub"></div>
+        </div>
+        <button id="deploy" class="btn btn-primary" type="button" disabled>Deploy</button>
+      </footer>
+    </div>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,50 @@
+{
+  "$schema": "https://raw.githubusercontent.com/stablyai/orca/main/docs/schemas/plugins/orca-plugin.v2.schema.json",
+  "manifestVersion": 2,
+  "execution": "trusted-worker",
+  "id": "forge-deploy",
+  "name": "Atlassian Forge",
+  "version": "0.1.0",
+  "description": "Deploy Atlassian Forge apps to an environment, and install, upgrade or uninstall them on Atlassian sites, from the sidebar.",
+  "cover": {
+    "path": "images/cover.png",
+    "alt": "The Forge panel in Orca: app environments with the deploy target highlighted, the sites the app is installed on, and the deploy button"
+  },
+  "license": "MIT",
+  "engines": {
+    "orca": ">=1.4.248"
+  },
+  "pluginApi": 1,
+  "main": "worker/main.mjs",
+  "contributes": {
+    "panels": [
+      {
+        "id": "forge",
+        "title": "Forge",
+        "icon": "cloud",
+        "entry": "panel/index.html"
+      }
+    ],
+    "settings": [
+      {
+        "key": "forgePath",
+        "title": "Forge CLI path",
+        "description": "Full path to the forge executable. Leave empty to find forge on PATH and in the usual install folders.",
+        "type": "string",
+        "default": "",
+        "placeholder": "/usr/local/bin/forge"
+      }
+    ]
+  },
+  "capabilities": [
+    {
+      "kind": "workspace:read"
+    },
+    {
+      "kind": "settings:own"
+    },
+    {
+      "kind": "notifications:show"
+    }
+  ]
+}
