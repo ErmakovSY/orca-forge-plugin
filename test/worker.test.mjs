@@ -138,6 +138,31 @@ test('upgrades and uninstalls the installation the panel showed', async () => {
   assert.deepEqual(uninstall, ['uninstall', '--installation-id', 'i2', '--environment', 'production', '--non-interactive'])
 })
 
+test('a deploy can upgrade the outdated sites of its environment', async () => {
+  const site = (id, environment, name, status) => ({ id, environment, site: name, product: 'Jira', majorVersion: '2', status })
+  const { run, changes, update } = setup({
+    installations: [
+      site('1', 'development', 'a.atlassian.net', 'Outdated permissions'),
+      site('2', 'development', 'b.atlassian.net', 'Outdated app'),
+      site('3', 'development', 'c.atlassian.net', 'Up-to-date'),
+      site('4', 'production', 'd.atlassian.net', 'Outdated permissions')
+    ]
+  })
+  const upgradedSites = () => changes().filter((args) => args[1] === '--upgrade').map((args) => args[args.indexOf('--site') + 1])
+  await run('forge.deploy')
+  assert.deepEqual(upgradedSites(), [], 'only when asked')
+  update({ failSite: 'a.atlassian.net' })
+  const partial = await run('forge.deploy', { upgradeSites: true })
+  assert.equal(partial.state, 'failed')
+  assert.match(partial.error.message, /^Deployed .* Upgraded Jira on b\.atlassian\.net\. Not upgraded:\nJira on a\.atlassian\.net: You are not an admin/)
+  assert.deepEqual(upgradedSites(), ['a.atlassian.net', 'b.atlassian.net'])
+  update({ failSite: null, lintError: true, calls: [] })
+  assert.equal((await run('forge.deploy', { upgradeSites: true })).error.kind, 'lint_failed')
+  assert.deepEqual(upgradedSites(), [], 'not after a failed deploy')
+  update({ lintError: false, installations: [] })
+  assert.match((await run('forge.deploy', { upgradeSites: true })).result.message, /No site needed an upgrade/)
+})
+
 test('reports a failed deploy and allows one job at a time', async () => {
   const { root, run, call, update, waitJob } = setup({ lintError: true })
   const failed = await run('forge.deploy')

@@ -94,7 +94,9 @@ export default function activate(orca) {
     return startJob(orca, { kind: 'deploy', title: `Deploy ${app.name} to ${input.environment?.name}`, app, environment: input.environment }, async (current) => {
       const environment = await verifyTarget(options, app, input)
       await runJob(current, { ...options, args: ['deploy', '--environment', environment.name] })
-      return { message: `Deployed ${app.name} to ${environment.name}.` }
+      const deployed = `Deployed ${app.name} to ${environment.name}.`
+      if (input.upgradeSites !== true) return { message: deployed }
+      return { message: `${deployed}${await upgradeOutdated(current, options, app, environment, deployed)}` }
     })
   })
 
@@ -121,10 +123,7 @@ export default function activate(orca) {
       if (!installation.site || !installation.product) {
         throw new ForgeError('unsupported', 'This app is installed in a unit. Upgrade it from a terminal with forge install --upgrade.')
       }
-      await runJob(current, {
-        ...options,
-        args: ['install', '--upgrade', '--environment', environment.name, '--site', installation.site, '--product', installation.product, '--confirm-scopes']
-      })
+      await runJob(current, { ...options, args: upgradeArgs(environment, installation) })
       return { message: `Upgraded ${app.name} in ${installation.product} on ${installation.site}.` }
     })
   })
@@ -155,6 +154,51 @@ export default function activate(orca) {
 
 export async function deactivate() {
   if (job?.state === 'running') job.controller.abort()
+}
+
+// ----- Upgrades -----------------------------------------------------------------------------
+
+function upgradeArgs(environment, { site, product }) {
+  return ['install', '--upgrade', '--environment', environment.name, '--site', site, '--product', product, '--confirm-scopes']
+}
+
+/**
+ * Upgrades every outdated site of the environment that was just deployed. One failing site does
+ * not stop the others, but the job then fails and names it.
+ *
+ * @returns {Promise<string>} text to add to the result message
+ */
+async function upgradeOutdated(current, options, app, environment, deployed) {
+  const { signal } = current.controller
+  pushLog(current, 'Looking for outdated sites…')
+  let outdated
+  try {
+    const list = await loadInstallations({ ...options, signal }, app)
+    outdated = list.filter((item) => item.environment === environment.name && !item.upToDate)
+  } catch (error) {
+    if (error.kind === 'cancelled') throw error
+    throw new ForgeError('upgrade_failed', `${deployed} The installed sites could not be checked: ${error.message}`)
+  }
+  const upgraded = []
+  const failed = []
+  for (const item of outdated) {
+    const place = `${item.product ?? 'app'} on ${item.site ?? `unit ${item.unit}`}`
+    if (!item.site || !item.product) {
+      failed.push(`${place}: upgrade it from a terminal with forge install --upgrade.`)
+      continue
+    }
+    pushLog(current, `Upgrading ${place}…`)
+    try {
+      await runJob(current, { ...options, args: upgradeArgs(environment, item) })
+      upgraded.push(place)
+    } catch (error) {
+      if (error.kind === 'cancelled') throw error
+      failed.push(`${place}: ${error.message}`)
+    }
+  }
+  const done = upgraded.length ? ` Upgraded ${upgraded.join(', ')}.` : ''
+  if (failed.length) throw new ForgeError('upgrade_failed', `${deployed}${done} Not upgraded:\n${failed.join('\n')}`)
+  return done || ' No site needed an upgrade.'
 }
 
 // ----- Target checks ------------------------------------------------------------------------

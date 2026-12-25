@@ -4,7 +4,7 @@
   "execution": "trusted-worker",
   "id": "forge-deploy",
   "name": "Atlassian Forge",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Deploy Atlassian Forge apps to an environment, and install, upgrade or uninstall them on Atlassian sites, from the sidebar.",
   "cover": {
     "path": "images/cover.png",

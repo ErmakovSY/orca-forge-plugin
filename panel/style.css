@@ -323,6 +323,18 @@ summary {
   font-size: 11px;
   color: var(--muted);
 }
+.check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  cursor: pointer;
+}
+.check input {
+  margin: 0;
+  flex: none;
+  accent-color: var(--primary);
+}
 .job,
 .notice {
   border: 1px solid var(--border);

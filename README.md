@@ -15,7 +15,8 @@ apps from [Orca](https://github.com/stablyai/orca). It runs the Forge CLI you al
   for production.
 - **Installed on**: the sites that have the selected environment's version, and whether they are
   up to date. Install on a new site, upgrade or uninstall.
-- **Deploy**: runs with a live log that you can cancel. Production asks for confirmation. A
+- **Deploy**: also upgrades the environment's outdated sites afterwards, unless you turn that off
+  above the button. Runs with a live log that you can cancel. Production asks for confirmation. A
   desktop notification tells you when it finishes.
 
 ## How Forge deploys
@@ -25,7 +26,9 @@ is no way to deploy single files. `forge install` then puts that environment's v
 **site**, for one Atlassian app such as Jira or Confluence.
 
 After the first install, sites get compatible deploys automatically. A version that needs new
-permissions has to be approved for each site: it shows as outdated, with an **Upgrade** button.
+permissions has to be approved for each site. The panel does that right after a deploy with
+`forge install --upgrade`, for every outdated site of that environment. With the checkbox off, or
+if a site fails, the site shows as outdated with its own **Upgrade** button.
 
 ## How the target is checked
 
@@ -68,7 +71,7 @@ Every command also gets `--non-interactive`.
 | Installations | `forge install list --json` |
 | Deploy | `forge deploy --environment <name>` |
 | Install | `forge install --environment <name> --site <site> --product <app> --confirm-scopes` |
-| Upgrade | the install command with `--upgrade` |
+| Upgrade, also after a deploy | the install command with `--upgrade` |
 | Uninstall | `forge uninstall --installation-id <id> --environment <name>` |
 
 The plugin does not store the token. The Forge CLI keeps it, as it does for a login in a terminal.

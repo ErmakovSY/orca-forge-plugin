@@ -353,6 +353,7 @@ function renderFooter() {
   $('target-sub').textContent = usable
     ? `${state.app.name}${state.git?.branch ? ` from ${state.git.branch}` : ''}${state.git?.files.length ? ', including uncommitted files' : ''}`
     : !state.app ? 'Open a Forge app.' : !state.account ? 'Log in to Atlassian.' : 'Pick an environment above.'
+  $('upgrade-sites').disabled = locked()
   const deploy = $('deploy')
   deploy.disabled = !usable || locked()
   deploy.classList.toggle('danger', usable && env.type === 'production')
@@ -419,14 +420,18 @@ async function start(name, env, extra = {}) {
 function deploy() {
   const env = environment()
   if (!env) return
+  const input = { upgradeSites: $('upgrade-sites').checked }
   if (env.type !== 'production') {
-    start('forge.deploy', env)
+    start('forge.deploy', env, input)
     return
   }
+  const sites = input.upgradeSites
+    ? 'Every outdated site is then upgraded too, which approves any new permissions there.'
+    : 'Sites with the app installed get compatible updates automatically.'
   ask(
-    `Deploy ${state.app.name} to PRODUCTION (${env.name})? Sites with the app installed get compatible updates automatically.`,
+    `Deploy ${state.app.name} to PRODUCTION (${env.name})? ${sites}`,
     'Deploy to production',
-    () => start('forge.deploy', env),
+    () => start('forge.deploy', env, input),
     true
   )
 }
@@ -622,6 +627,8 @@ $('install-form').addEventListener('submit', (event) => {
   else run()
 })
 $('deploy').addEventListener('click', deploy)
+$('upgrade-sites').checked = recall('forge:upgrade-sites') !== 'no'
+$('upgrade-sites').addEventListener('change', () => remember('forge:upgrade-sites', $('upgrade-sites').checked ? 'yes' : 'no'))
 
 orca.plugin.on('forge.job', ({ job }) => setJob(job))
 

@@ -51,6 +51,9 @@ if (has('settings', 'set', 'usage-analytics')) {
   if (state.hang) setInterval(() => {}, 1000)
   else if (state.lintError) fail('[LINT_FAILED] Deploy failed because of lint errors.')
   else console.log('✔ Deployed')
+} else if (has('install', '--upgrade')) {
+  if (state.failSite === flag('--site')) fail('You are not an admin of this site.')
+  console.log('✔ Upgrade complete!')
 } else if (has('install')) {
   console.log(state.alreadyInstalled ? 'Your app is already installed in Jira on x.' : '✔ Install complete!')
 } else if (has('uninstall')) {
